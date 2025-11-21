@@ -128,7 +128,7 @@ func (c *CLI) Connect() error {
 		MinIdleConns: c.config.MinIdleConns,
 		MaxRetries:   c.config.MaxRetries,
 		PoolTimeout:  c.config.PoolTimeout,
-		IdleTimeout:  c.config.IdleTimeout,
+		ConnMaxIdleTime: c.config.IdleTimeout,
 	}
 
 	// 添加可选参数
@@ -192,7 +192,7 @@ func (c *CLI) parseServerInfo(info string) {
 // showWelcome 显示欢迎信息
 func (c *CLI) showWelcome() {
 	fmt.Fprintf(c.term, "redis-cli %s\n", c.serverInfo.Version)
-	fmt.Fprintf(c.term, "Connected to %s:%d\n", c.host, c.port)
+	fmt.Fprintf(c.term, "Connected to %s:%d\n", c.config.Host, c.config.Port)
 	fmt.Fprintf(c.term, "Redis mode: %s, Role: %s\n", c.serverInfo.Mode, c.serverInfo.Role)
 	fmt.Fprintf(c.term, "\n")
 }
@@ -232,9 +232,9 @@ func (c *CLI) Start() error {
 // getPrompt 获取提示符
 func (c *CLI) getPrompt() string {
 	if c.inMulti {
-		return fmt.Sprintf("%s:%d(TX)> ", c.host, c.currentDB)
+		return fmt.Sprintf("%s:%d(TX)> ", c.config.Host, c.currentDB)
 	}
-	return fmt.Sprintf("%s:%d> ", c.host, c.currentDB)
+	return fmt.Sprintf("%s:%d> ", c.config.Host, c.currentDB)
 }
 
 // handleSpecialCommand 处理特殊命令
@@ -428,7 +428,7 @@ func (c *CLI) handleSelect(db int) {
 		MinIdleConns: c.config.MinIdleConns,
 		MaxRetries:   c.config.MaxRetries,
 		PoolTimeout:  c.config.PoolTimeout,
-		IdleTimeout:  c.config.IdleTimeout,
+		ConnMaxIdleTime: c.config.IdleTimeout,
 	}
 	
 	if c.config.Username != "" {
@@ -654,7 +654,7 @@ func (c *CLI) showCommandHelp(command string) {
 
 // showConnectionInfo 显示连接信息
 func (c *CLI) showConnectionInfo() {
-	fmt.Fprintf(c.term, "Connected to: %s:%d\n", c.host, c.port)
+	fmt.Fprintf(c.term, "Connected to: %s:%d\n", c.config.Host, c.config.Port)
 	fmt.Fprintf(c.term, "Database: %d\n", c.currentDB)
 	fmt.Fprintf(c.term, "Redis version: %s\n", c.serverInfo.Version)
 	fmt.Fprintf(c.term, "Mode: %s\n", c.serverInfo.Mode)
